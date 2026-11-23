@@ -13,7 +13,7 @@ the new layout, saved as a new file next to theirs.
 | Path | Content |
 |---|---|
 | `<TemplateId>.xlsx` | Current version of each template |
-| `archive/<TemplateId>_<version>.xlsx` | Previous versions (used to tell the user's values from old defaults) |
+| `archive/<TemplateId>/<TemplateId>_<version>.xlsx` | Previous versions (used to tell the user's values from old defaults) |
 | `templates.json` | Generated: versions and download URLs |
 | `tools/templates.py` | Maintainer tool (needs `pip install openpyxl`) |
 
@@ -29,16 +29,29 @@ anyway, put the former id in `Aliases` (comma separated), e.g.
 
 ## Changing a template
 
-1. Edit `<TemplateId>.xlsx` in Excel (keep it as `.xlsx`, don't convert it to a Google Sheet).
-2. Run `python tools/templates.py release "<TemplateId>" <new version>`.
-   It archives the previous version, writes the new version in the file and updates `templates.json`.
-   If you changed several templates, run `release` for each: `templates.json`
-   is only written once every changed template has a new version.
-3. Commit everything (including `archive/`) and push.
+Always from a local clone (the GitHub web editor can't run `release`, so the
+check would fail):
 
-Versions: bump the last number for small changes (new optional row, new
-description), the middle one for new or changed `M`/`HR` rows, the first one
-for a reorganisation.
+1. `git pull`
+2. Edit `<TemplateId>.xlsx` in place in Excel (same file name, keep it as
+   `.xlsx`, don't convert it to a Google Sheet).
+3. **Before committing**, run
+   `python tools/templates.py release <TemplateId> <new version>`.
+   It archives the previous version (taken from the last commit) in
+   `archive/<TemplateId>/`, writes the new version in the file and updates
+   `templates.json`. If you changed several templates, run `release` for each:
+   `templates.json` is only written once every changed template has a new version.
+4. `python tools/templates.py check`, then commit everything (including
+   `archive/`) and push. GitHub runs the same check.
+
+Users get the upgrade offer the next time they open an older copy (raw GitHub
+files can take a few minutes to update after a push).
+
+Versions: bump the last number for small fixes (description, typo), the
+middle one for new or changed rows or defaults, the first one for a
+reorganisation (tags moved, categories restructured). The Dicomizer upgrades
+all of them the same way: values follow their tag (even to another category),
+and values whose tag no longer exists are listed to the user.
 
 ## Adding a template
 

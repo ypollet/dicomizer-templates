@@ -15,7 +15,7 @@
 
 Layout of the repo:
     <TemplateId>.xlsx                       current version of each template
-    archive/<TemplateId>_<version>.xlsx     previous versions
+    archive/<TemplateId>/<TemplateId>_<version>.xlsx   previous versions
     templates.json                          what the Dicomizer reads
 """
 import hashlib
@@ -117,6 +117,17 @@ def _files(folder: str) -> list[str]:
     )
 
 
+def _archive_files() -> list[str]:
+    """Archived templates, as paths relative to the repo ("archive/<id>/<file>"),
+    in any subfolder of archive/."""
+    found = []
+    for folder, _, names in os.walk(os.path.join(ROOT, ARCHIVE)):
+        for name in names:
+            if name.lower().endswith(EXTENSIONS) and not name.startswith("~$"):
+                found.append(os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, "/"))
+    return sorted(found)
+
+
 def _load_manifest() -> dict:
     try:
         with open(os.path.join(ROOT, MANIFEST), encoding="utf-8") as f:
@@ -161,21 +172,24 @@ def build_manifest(base_url: str, previous: dict | None = None) -> tuple[dict, l
         if aliases:
             templates[template_id]["aliases"] = aliases
 
-    for name in _files(ARCHIVE):
-        identity = read_identity(os.path.join(ROOT, ARCHIVE, name))
+    for name in _archive_files():
+        identity = read_identity(os.path.join(ROOT, name))
         if identity is None:
-            problems.append(f"{ARCHIVE}/{name}: no Template sheet with TemplateId and Version")
+            problems.append(f"{name}: no Template sheet with TemplateId and Version")
             continue
         template_id, version, _ = identity
         entry = templates.get(known.get(normalize_id(template_id), ""))
         if entry is None:
-            problems.append(f"{ARCHIVE}/{name}: no current template with TemplateId '{template_id}'")
+            problems.append(f"{name}: no current template with TemplateId '{template_id}'")
             continue
         if parse_version(version) >= parse_version(entry["version"]):
             problems.append(
-                f"{ARCHIVE}/{name}: version {version} is not older than the current {entry['version']}"
+                f"{name}: version {version} is not older than the current {entry['version']}"
             )
-        entry["versions"][version] = f"{base_url}/{ARCHIVE}/{quote(name)}"
+        if version in entry["versions"]:
+            problems.append(f"{name}: version {version} is archived twice")
+            continue
+        entry["versions"][version] = f"{base_url}/{quote(name)}"
 
     for entry in templates.values():
         entry["versions"] = dict(sorted(entry["versions"].items(), key=lambda kv: parse_version(kv[0])))
@@ -233,12 +247,13 @@ def release(template_id: str, new_version: str) -> list[str]:
         old_version = identity[1]
         if parse_version(new_version) <= parse_version(old_version):
             return [f"new version {new_version} must be higher than the published {old_version}"]
-        os.makedirs(os.path.join(ROOT, ARCHIVE), exist_ok=True)
-        archived = os.path.join(ROOT, ARCHIVE, f"{template_id}_{old_version}.xlsx")
+        folder = os.path.join(ROOT, ARCHIVE, template_id)
+        os.makedirs(folder, exist_ok=True)
+        archived = os.path.join(folder, f"{template_id}_{old_version}.xlsx")
         if not os.path.exists(archived):
             with open(archived, "wb") as f:
                 f.write(committed)
-            print(f"Archived {old_version} as {ARCHIVE}/{os.path.basename(archived)}")
+            print(f"Archived {old_version} as {os.path.relpath(archived, ROOT)}")
 
     stamp(os.path.join(ROOT, name), template_id, new_version)
     print(f"{name} is now version {new_version}")
