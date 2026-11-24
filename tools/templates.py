@@ -140,6 +140,8 @@ def build_manifest(base_url: str, previous: dict | None = None) -> tuple[dict, l
     """Returns (manifest, problems). With the previous manifest, a template
     whose content changed without a new version is a problem."""
     previous_templates = (previous or {}).get("templates", {})
+    # Previous entries by normalized id, so a renamed template (old id kept as an alias) is still compared
+    previous_by_id = {normalize_id(k): v for k, v in previous_templates.items()}
     base_url = base_url.rstrip("/")
     problems = []
     templates: dict[str, dict] = {}
@@ -157,7 +159,10 @@ def build_manifest(base_url: str, previous: dict | None = None) -> tuple[dict, l
         for n in [template_id, *aliases]:
             known[normalize_id(n)] = template_id
         content = layout_hash(os.path.join(ROOT, name))
-        before = previous_templates.get(template_id, {})
+        before = next(
+            (previous_by_id[normalize_id(n)] for n in [template_id, *aliases] if normalize_id(n) in previous_by_id),
+            {},
+        )
         if before.get("version") == version and before.get("layout_hash") not in (None, content):
             problems.append(
                 f"{name}: the DICOM sheet changed but its version is still {version}: "
