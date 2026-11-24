@@ -7,11 +7,14 @@
       "versions": {},
       "layout_hash": "5b6966373e838ede"
     },
-    "DICOM_3D_CT_microCT": {
+    "DICOM_3D_CT": {
       "version": "1.0.0",
-      "url": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/DICOM_3D_CT_microCT.xlsx",
+      "url": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/DICOM_3D_CT.xlsx",
       "versions": {},
-      "layout_hash": "a42e09dbc92c498f"
+      "layout_hash": "a42e09dbc92c498f",
+      "aliases": [
+        "DICOM_3D_CT_microCT"
+      ]
     },
     "DICOM_3D_Photogrammetry": {
       "version": "1.0.0",
