@@ -2,34 +2,42 @@
   "base_url": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main",
   "templates": {
     "DICOM_2D_Image": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "url": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/DICOM_2D_Image.xlsx",
-      "versions": {},
-      "layout_hash": "5b6966373e838ede"
+      "versions": {
+        "1.0.0": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/archive/DICOM_2D_Image/DICOM_2D_Image_1.0.0.xlsx"
+      },
+      "layout_hash": "5da091a8ccf34fb8"
     },
     "DICOM_3D_CT": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "url": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/DICOM_3D_CT.xlsx",
-      "versions": {},
-      "layout_hash": "a42e09dbc92c498f",
+      "versions": {
+        "1.0.0": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/archive/DICOM_3D_CT/DICOM_3D_CT_1.0.0.xlsx"
+      },
+      "layout_hash": "0704ea02ec226525",
       "aliases": [
         "DICOM_3D_CT_microCT"
       ]
     },
-    "DICOM_3D_Photogrammetry": {
-      "version": "1.0.0",
-      "url": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/DICOM_3D_Photogrammetry.xlsx",
-      "versions": {},
-      "layout_hash": "3821ddffbaba3ac4"
-    },
     "DICOM_3D_Structured_Light": {
-      "version": "1.0.0",
-      "url": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/DICOM_3D_Structured_Light.xlsx",
-      "versions": {},
-      "layout_hash": "004777021481310e",
+      "version": "1.0.1",
+      "url": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/DICOM_3D_Photogrammetry.xlsx",
+      "versions": {
+        "1.0.0": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/archive/DICOM_3D_Photogrammetry/DICOM_3D_Photogrammetry_1.0.0.xlsx"
+      },
+      "layout_hash": "19d0d517a6f79dee",
       "aliases": [
         "DICOM 3D Structured Ligth"
       ]
+    },
+    "DICOM_3D_Photogrammetry": {
+      "version": "1.0.1",
+      "url": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/DICOM_3D_Structured_Light.xlsx",
+      "versions": {
+        "1.0.0": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/archive/DICOM_3D_Structured_Light/DICOM_3D_Structured_Light_1.0.0.xlsx"
+      },
+      "layout_hash": "5568ce77ba66c3e1"
     }
   }
 }
