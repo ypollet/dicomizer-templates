@@ -21,10 +21,11 @@
       ]
     },
     "DICOM_3D_Structured_Light": {
-      "version": "1.0.1",
+      "version": "1.0.2",
       "url": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/DICOM_3D_Photogrammetry.xlsx",
       "versions": {
-        "1.0.0": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/archive/DICOM_3D_Photogrammetry/DICOM_3D_Photogrammetry_1.0.0.xlsx"
+        "1.0.0": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/archive/DICOM_3D_Photogrammetry/DICOM_3D_Photogrammetry_1.0.0.xlsx",
+        "1.0.1": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/archive/DICOM_3D_Structured_Light/DICOM_3D_Structured_Light_1.0.1.xlsx"
       },
       "layout_hash": "19d0d517a6f79dee",
       "aliases": [
@@ -32,12 +33,13 @@
       ]
     },
     "DICOM_3D_Photogrammetry": {
-      "version": "1.0.1",
+      "version": "1.0.2",
       "url": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/DICOM_3D_Structured_Light.xlsx",
       "versions": {
-        "1.0.0": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/archive/DICOM_3D_Structured_Light/DICOM_3D_Structured_Light_1.0.0.xlsx"
+        "1.0.0": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/archive/DICOM_3D_Structured_Light/DICOM_3D_Structured_Light_1.0.0.xlsx",
+        "1.0.1": "https://raw.githubusercontent.com/ypollet/dicomizer-templates/main/archive/DICOM_3D_Photogrammetry/DICOM_3D_Photogrammetry_1.0.1.xlsx"
       },
-      "layout_hash": "5568ce77ba66c3e1"
+      "layout_hash": "8505b0eedd02c02f"
     }
   }
 }
