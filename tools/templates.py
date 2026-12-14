@@ -1,8 +1,12 @@
 """Maintainer tool for the Dicomizer templates repo (needs only openpyxl).
 
-    python tools/templates.py release "<TemplateId>" <new version>
+    python tools/templates.py release "<TemplateId>" <new version | major | minor | patch>
         After editing a template: archives the previous version (from the last
         commit), writes the new version in the file and updates templates.json.
+        major/minor/patch bumps the published version (e.g. patch: 1.0.2 -> 1.0.3).
+    python tools/templates.py release --changed [major | minor | patch]
+        Same, for every template whose DICOM sheet changed since templates.json
+        (default: patch).
     python tools/templates.py stamp "<file.xlsx>" "<TemplateId>" <version> ["<alias>" ...]
         Writes the Template sheet (TemplateId / Version / Aliases) of a file.
         Aliases: former ids, so copies made before a rename are still matched.
@@ -39,6 +43,18 @@ EXTENSIONS = (".xlsx", ".xlsm")
 
 def parse_version(version: str) -> tuple[int, ...]:
     return tuple(int(p) if p.isdigit() else 0 for p in str(version).strip().lstrip("vV").split("."))
+
+
+BUMPS = ("major", "minor", "patch")
+
+
+def bump_version(version: str, part: str) -> str:
+    major, minor, patch = (list(parse_version(version)) + [0, 0, 0])[:3]
+    if part == "major":
+        return f"{major + 1}.0.0"
+    if part == "minor":
+        return f"{major}.{minor + 1}.0"
+    return f"{major}.{minor}.{patch + 1}"
 
 
 def normalize_id(template_id: str) -> str:
@@ -228,7 +244,37 @@ def check() -> list[str]:
     return problems
 
 
+def changed_templates() -> list[str]:
+    """TemplateIds whose DICOM sheet differs from templates.json while the version is the same."""
+    previous = {normalize_id(k): v for k, v in _load_manifest().get("templates", {}).items()}
+    changed = []
+    for name in _files("."):
+        identity = read_identity(os.path.join(ROOT, name))
+        if identity is None:
+            continue
+        template_id, version, aliases = identity
+        before = next((previous[normalize_id(n)] for n in [template_id, *aliases] if normalize_id(n) in previous), {})
+        if before.get("version") == version and before.get("layout_hash") not in (None, layout_hash(os.path.join(ROOT, name))):
+            changed.append(template_id)
+    return changed
+
+
+def release_changed(part: str) -> list[str]:
+    template_ids = changed_templates()
+    if not template_ids:
+        return ["no template changed since templates.json"]
+    for template_id in template_ids:
+        problems = _release_one(template_id, part)
+        if problems:
+            return problems
+    return write_manifest(None)
+
+
 def release(template_id: str, new_version: str) -> list[str]:
+    return _release_one(template_id, new_version) or write_manifest(None)
+
+
+def _release_one(template_id: str, new_version: str) -> list[str]:
     matches = [
         n for n in _files(".")
         if normalize_id((read_identity(os.path.join(ROOT, n)) or ("",))[0]) == normalize_id(template_id)
@@ -245,11 +291,15 @@ def release(template_id: str, new_version: str) -> list[str]:
         ).stdout
     except subprocess.CalledProcessError:
         committed = None
+    if not committed and new_version in BUMPS:
+        new_version = bump_version(read_identity(os.path.join(ROOT, name))[1], new_version)
     if committed:
         identity = read_identity(committed)
         if identity is None:
             return [f"the committed {name} has no Template sheet"]
         old_version = identity[1]
+        if new_version in BUMPS:
+            new_version = bump_version(old_version, new_version)
         if parse_version(new_version) <= parse_version(old_version):
             return [f"new version {new_version} must be higher than the published {old_version}"]
         folder = os.path.join(ROOT, ARCHIVE, template_id)
@@ -261,12 +311,14 @@ def release(template_id: str, new_version: str) -> list[str]:
             print(f"Archived {old_version} as {os.path.relpath(archived, ROOT)}")
 
     stamp(os.path.join(ROOT, name), template_id, new_version)
-    print(f"{name} is now version {new_version}")
-    return write_manifest(None)
+    print(f"{name} ({template_id}) is now version {new_version}")
+    return []
 
 
 def main(args: list[str]) -> int:
-    if len(args) == 3 and args[0] == "release":
+    if args[:2] == ["release", "--changed"] and (len(args) == 2 or (len(args) == 3 and args[2] in BUMPS)):
+        problems = release_changed(args[2] if len(args) == 3 else "patch")
+    elif len(args) == 3 and args[0] == "release":
         problems = release(args[1], args[2])
     elif len(args) >= 4 and args[0] == "stamp":
         stamp(args[1], args[2], args[3], args[4:])
