@@ -18,7 +18,7 @@
         content changed without a new version (run by GitHub Actions).
 
 Layout of the repo:
-    <TemplateId>.xlsx                       current version of each template
+    templates/<TemplateId>.xlsx             current version of each template
     archive/<TemplateId>/<TemplateId>_<version>.xlsx   previous versions
     templates.json                          what the Dicomizer reads
 """
@@ -34,6 +34,7 @@ from urllib.parse import quote
 from openpyxl import load_workbook
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEMPLATES = "templates"
 ARCHIVE = "archive"
 MANIFEST = "templates.json"
 TEMPLATE_SHEET = "Template"
@@ -162,8 +163,8 @@ def build_manifest(base_url: str, previous: dict | None = None) -> tuple[dict, l
     problems = []
     templates: dict[str, dict] = {}
     known: dict[str, str] = {}  # normalized id or alias -> TemplateId
-    for name in _files("."):
-        identity = read_identity(os.path.join(ROOT, name))
+    for name in _files(TEMPLATES):
+        identity = read_identity(os.path.join(ROOT, TEMPLATES, name))
         if identity is None:
             problems.append(f"{name}: no Template sheet with TemplateId and Version")
             continue
@@ -174,7 +175,7 @@ def build_manifest(base_url: str, previous: dict | None = None) -> tuple[dict, l
             continue
         for n in [template_id, *aliases]:
             known[normalize_id(n)] = template_id
-        content = layout_hash(os.path.join(ROOT, name))
+        content = layout_hash(os.path.join(ROOT, TEMPLATES, name))
         before = next(
             (previous_by_id[normalize_id(n)] for n in [template_id, *aliases] if normalize_id(n) in previous_by_id),
             {},
@@ -186,7 +187,7 @@ def build_manifest(base_url: str, previous: dict | None = None) -> tuple[dict, l
             )
         templates[template_id] = {
             "version": version,
-            "url": f"{base_url}/{quote(name)}",
+            "url": f"{base_url}/{quote(f'{TEMPLATES}/{name}')}",
             "versions": {},
             "layout_hash": content,
         }
@@ -248,13 +249,13 @@ def changed_templates() -> list[str]:
     """TemplateIds whose DICOM sheet differs from templates.json while the version is the same."""
     previous = {normalize_id(k): v for k, v in _load_manifest().get("templates", {}).items()}
     changed = []
-    for name in _files("."):
-        identity = read_identity(os.path.join(ROOT, name))
+    for name in _files(TEMPLATES):
+        identity = read_identity(os.path.join(ROOT, TEMPLATES, name))
         if identity is None:
             continue
         template_id, version, aliases = identity
         before = next((previous[normalize_id(n)] for n in [template_id, *aliases] if normalize_id(n) in previous), {})
-        if before.get("version") == version and before.get("layout_hash") not in (None, layout_hash(os.path.join(ROOT, name))):
+        if before.get("version") == version and before.get("layout_hash") not in (None, layout_hash(os.path.join(ROOT, TEMPLATES, name))):
             changed.append(template_id)
     return changed
 
@@ -276,23 +277,27 @@ def release(template_id: str, new_version: str) -> list[str]:
 
 def _release_one(template_id: str, new_version: str) -> list[str]:
     matches = [
-        n for n in _files(".")
-        if normalize_id((read_identity(os.path.join(ROOT, n)) or ("",))[0]) == normalize_id(template_id)
+        n for n in _files(TEMPLATES)
+        if normalize_id((read_identity(os.path.join(ROOT, TEMPLATES, n)) or ("",))[0]) == normalize_id(template_id)
     ]
     if len(matches) != 1:
         return [f"expected one file with TemplateId '{template_id}', found {matches or 'none'}"]
     name = matches[0]
-    template_id = read_identity(os.path.join(ROOT, name))[0]
+    template_id = read_identity(os.path.join(ROOT, TEMPLATES, name))[0]
 
     # The version users have: the file as it is in the last commit
-    try:
-        committed = subprocess.run(
-            ["git", "show", f"HEAD:{name}"], cwd=ROOT, capture_output=True, check=True
-        ).stdout
-    except subprocess.CalledProcessError:
-        committed = None
+    # (at the repo root in commits made before the templates/ folder)
+    committed = None
+    for committed_path in (f"{TEMPLATES}/{name}", name):
+        try:
+            committed = subprocess.run(
+                ["git", "show", f"HEAD:{committed_path}"], cwd=ROOT, capture_output=True, check=True
+            ).stdout
+            break
+        except subprocess.CalledProcessError:
+            pass
     if not committed and new_version in BUMPS:
-        new_version = bump_version(read_identity(os.path.join(ROOT, name))[1], new_version)
+        new_version = bump_version(read_identity(os.path.join(ROOT, TEMPLATES, name))[1], new_version)
     if committed:
         identity = read_identity(committed)
         if identity is None:
@@ -310,7 +315,7 @@ def _release_one(template_id: str, new_version: str) -> list[str]:
                 f.write(committed)
             print(f"Archived {old_version} as {os.path.relpath(archived, ROOT)}")
 
-    stamp(os.path.join(ROOT, name), template_id, new_version)
+    stamp(os.path.join(ROOT, TEMPLATES, name), template_id, new_version)
     print(f"{name} ({template_id}) is now version {new_version}")
     return []
 

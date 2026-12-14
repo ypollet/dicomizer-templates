@@ -12,7 +12,7 @@ the new layout, saved as a new file next to theirs.
 
 | Path | Content |
 |---|---|
-| `<TemplateId>.xlsx` | Current version of each template |
+| `templates/<TemplateId>.xlsx` | Current version of each template |
 | `archive/<TemplateId>/<TemplateId>_<version>.xlsx` | Previous versions (used to tell the user's values from old defaults) |
 | `templates.json` | Generated: versions and download URLs |
 | `tools/templates.py` | Maintainer tool (needs `pip install openpyxl`) |
@@ -25,7 +25,7 @@ The `TemplateId` is how users' copies are matched to the published template.
 The Dicomizer compares ids ignoring case, spaces, `_` and `-`, so
 `DICOM 3D CT_microCT` matches `DICOM_3D_CT_microCT`. To rename a template
 anyway, put the former id in `Aliases` (comma separated), e.g.
-`python tools/templates.py stamp DICOM_3D_Structured_Light.xlsx DICOM_3D_Structured_Light 1.0.0 "DICOM 3D Structured Ligth"`.
+`python tools/templates.py stamp templates/DICOM_3D_Structured_Light.xlsx DICOM_3D_Structured_Light 1.0.0 "DICOM 3D Structured Ligth"`.
 
 ## Changing a template
 
@@ -33,7 +33,7 @@ Always from a local clone (the GitHub web editor can't run `release`, so the
 check would fail):
 
 1. `git pull`
-2. Edit `<TemplateId>.xlsx` in place in Excel (same file name, keep it as
+2. Edit `templates/<TemplateId>.xlsx` in place in Excel (same file name, keep it as
    `.xlsx`, don't convert it to a Google Sheet).
 3. **Before committing**, run
    `python tools/templates.py release --changed`.
@@ -59,8 +59,8 @@ and values whose tag no longer exists are listed to the user.
 
 ## Adding a template
 
-1. Put the file at the root of the repo.
-2. `python tools/templates.py stamp <TemplateId>.xlsx <TemplateId> 1.0.0`
+1. Put the file in `templates/`.
+2. `python tools/templates.py stamp templates/<TemplateId>.xlsx <TemplateId> 1.0.0`
 3. `python tools/templates.py manifest`, then commit and push.
 
 ## Checks
