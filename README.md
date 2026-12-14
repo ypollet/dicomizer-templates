@@ -36,10 +36,14 @@ check would fail):
 2. Edit `<TemplateId>.xlsx` in place in Excel (same file name, keep it as
    `.xlsx`, don't convert it to a Google Sheet).
 3. **Before committing**, run
-   `python tools/templates.py release <TemplateId> <new version>`.
-   It archives the previous version (taken from the last commit) in
-   `archive/<TemplateId>/`, writes the new version in the file and updates
-   `templates.json`. If you changed several templates, run `release` for each:
+   `python tools/templates.py release --changed`.
+   For every template whose DICOM sheet changed, it archives the previous
+   version (taken from the last commit) in `archive/<TemplateId>/`, bumps the
+   version in the file (last number: 1.0.2 → 1.0.3) and updates `templates.json`.
+   Add `minor` or `major` to bump another number instead
+   (`release --changed minor`: 1.0.2 → 1.1.0).
+   To release a single template, or to choose its version yourself:
+   `python tools/templates.py release <TemplateId> <new version | major | minor | patch>`.
    `templates.json` is only written once every changed template has a new version.
 4. `python tools/templates.py check`, then commit everything (including
    `archive/`) and push. GitHub runs the same check.
